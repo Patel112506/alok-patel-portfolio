@@ -1,0 +1,61 @@
+---
+import Base from '@/layouts/Base.astro';
+import { site } from '@/data/site';
+const [user, domain] = site.email.split('@');
+---
+
+<Base title="Contact" description="Contact Alok Patel by email or LinkedIn about internships, research and other opportunities.">
+  <section class="container section contact">
+    <h1>Contact</h1>
+
+    <div class="grid">
+      <a class="card c-email email-link reveal" data-u={user} data-d={domain} href="/contact">
+        <span class="kicker mono">Email</span>
+        <span class="value email-text">{user} [at] {domain}</span>
+        <span class="go" aria-hidden="true">Send an email →</span>
+      </a>
+      <a class="card reveal" href={site.links.linkedin} target="_blank" rel="me noopener">
+        <span class="kicker mono">LinkedIn</span>
+        <span class="value">Alok Patel</span>
+        <span class="go" aria-hidden="true">Connect ↗</span>
+      </a>
+      <a class="card reveal" href={site.links.github} target="_blank" rel="me noopener">
+        <span class="kicker mono">GitHub</span>
+        <span class="value">@{site.links.github.split('/').pop()}</span>
+        <span class="go" aria-hidden="true">View code ↗</span>
+      </a>
+      <a class="card reveal" href={site.resumePdf} target="_blank" rel="noopener">
+        <span class="kicker mono">Résumé</span>
+        <span class="value">PDF, one page</span>
+        <span class="go" aria-hidden="true">View ↗</span>
+      </a>
+    </div>
+    <p class="muted where">Based in {site.location}.</p>
+  </section>
+</Base>
+
+<script>
+  const fix = () =>
+    document.querySelectorAll<HTMLAnchorElement>('.c-email').forEach((a) => {
+      const addr = `${a.dataset.u}@${a.dataset.d}`;
+      a.href = `mailto:${addr}`;
+      const t = a.querySelector('.email-text');
+      if (t) t.textContent = addr;
+    });
+  document.addEventListener('astro:page-load', fix);
+</script>
+
+<style>
+  .contact { max-width: 60rem; }
+  h1 { font: 400 var(--step-5) / 1.05 var(--font-display); letter-spacing: -0.02em; margin: 0 0 var(--space-7); }
+  .lede { font-size: var(--step-1); color: var(--ink-2); max-width: 40rem; margin-bottom: var(--space-7); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-5); }
+  .card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper-raised); color: var(--ink); text-decoration: none; transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur); }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--line-strong); color: var(--ink); }
+  .c-email { grid-column: 1 / -1; }
+  .kicker { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+  .value { font: 600 var(--step-1) / 1.3 var(--font-body); word-break: break-word; }
+  .c-email .value { font-size: var(--step-2); }
+  .go { margin-top: var(--space-2); font-weight: 500; color: var(--accent); }
+  .where { margin-top: var(--space-6); }
+</style>

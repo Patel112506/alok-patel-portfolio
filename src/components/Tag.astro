@@ -1,0 +1,19 @@
+---
+interface Props { tone?: 'neutral' | 'accent' | 'lagoon' | 'amber' }
+const { tone = 'neutral' } = Astro.props;
+---
+<span class:list={['tag', tone]}><slot /></span>
+<style>
+  .tag {
+    display: inline-block;
+    padding: 0.2em 0.65em;
+    border-radius: 999px;
+    font: 500 0.75rem/1.5 var(--font-mono);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    background: var(--paper-raised);
+  }
+  .accent { color: var(--accent-ink); background: var(--accent-soft); border-color: transparent; }
+  .lagoon { color: var(--lagoon); background: var(--lagoon-soft); border-color: transparent; }
+  .amber { color: var(--amber); background: var(--amber-soft); border-color: transparent; }
+</style>

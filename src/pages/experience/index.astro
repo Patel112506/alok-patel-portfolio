@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import ExperienceCard from '@/components/experience/ExperienceCard.astro';
+import { byRecency, isPublished } from '@/lib/format';
+
+const all = (await getCollection('experiences', isPublished)).sort(byRecency);
+const college = all.filter((e) => e.data.era === 'college');
+const researchWork = college.filter((e) => ['research', 'work', 'internship'].includes(e.data.type));
+const leadership = college.filter((e) => ['leadership', 'volunteer'].includes(e.data.type)).sort((a, b) => a.data.order - b.data.order);
+const earlier = all.filter((e) => e.data.era === 'high-school');
+---
+
+<Base title="Experience" description="Alok Patel's research, work, internships and leadership at The Ohio State University.">
+  <section class="container section page-head">
+    <h1>Experience</h1>
+    <nav class="jump" aria-label="On this page">
+      <a href="#work-h">Research & Work</a>
+      <a href="#lead-h">Leadership & Involvement</a>
+      {earlier.length > 0 && <a href="#earlier-h">Earlier experience</a>}
+    </nav>
+  </section>
+
+  <section class="container block" aria-labelledby="work-h">
+    <h2 id="work-h">Research & Work</h2>
+    <div class="grid">
+      {researchWork.map((e) => <ExperienceCard e={e} />)}
+    </div>
+  </section>
+
+  <section class="container block" aria-labelledby="lead-h">
+    <h2 id="lead-h">Leadership & Involvement</h2>
+    <div class="grid">
+      {leadership.map((e) => <ExperienceCard e={e} compact />)}
+    </div>
+  </section>
+
+  {
+    earlier.length > 0 && (
+      <section class="container block" aria-labelledby="earlier-h">
+        <details class="earlier">
+          <summary>
+            <h2 id="earlier-h">Earlier experience</h2>
+            <span class="muted">Jobs and tutoring before college</span>
+          </summary>
+          <div class="grid">
+            {earlier.map((e) => <ExperienceCard e={e} compact />)}
+          </div>
+        </details>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .page-head { padding-bottom: var(--space-6); }
+  .page-head h1 { font: 400 var(--step-5) / 1.05 var(--font-display); letter-spacing: -0.02em; margin: 0 0 var(--space-5); }
+  .jump { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+  .jump a { padding: 0.4em 0.95em; border: 1px solid var(--line-strong); border-radius: 999px; font-size: var(--step--1); font-weight: 500; color: var(--ink); text-decoration: none; }
+  .jump a:hover { border-color: var(--accent); color: var(--accent); }
+  .block { padding-bottom: var(--space-9); scroll-margin-top: 5rem; }
+  .block h2 { scroll-margin-top: 5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: var(--space-5); }
+  .earlier summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2) var(--space-4); cursor: pointer; list-style: none; margin-bottom: var(--space-5); }
+  .earlier summary::-webkit-details-marker { display: none; }
+  .earlier summary h2 { margin: 0; }
+  .earlier summary h2::after { content: ' +'; color: var(--accent); }
+  .earlier[open] summary h2::after { content: ' −'; }
+</style>

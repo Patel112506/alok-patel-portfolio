@@ -1,0 +1,179 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PlaceholderBadge from '@/components/PlaceholderBadge.astro';
+import { byOrder, formatYm, isPublished } from '@/lib/format';
+
+const education = (await getCollection('education', isPublished)).sort(byOrder);
+const [osu] = education.filter((e) => e.data.level === 'university');
+const hs = education.find((e) => e.data.level === 'high-school');
+const awards = (await getCollection('awards', isPublished)).sort(byOrder);
+const collegeAwards = awards.filter((a) => a.data.era === 'college' && !a.data.placeholder);
+const hsHonors = awards.filter((a) => ['valedictorian', 'ap-scholar-distinction'].includes(a.id));
+const certs = (await getCollection('certifications', isPublished)).filter((c) => !c.data.placeholder);
+const courses = (await getCollection('courses', isPublished)).filter((c) => !c.data.placeholder).sort(byOrder);
+const doneCourses = courses.filter((c) => c.data.term === 'completed');
+const upcoming = courses.filter((c) => c.data.term && c.data.term !== 'completed');
+const upcomingTerm = upcoming[0]?.data.term;
+const kindLabel: Record<string, string> = { honor: 'Honor', award: 'Award', scholarship: 'Scholarship', program: 'Program', competition: 'Competition' };
+---
+
+<Base title="Academics" description="Alok Patel's education at The Ohio State University: Computer Science & Engineering with a specialization in Artificial Intelligence, honors, and certifications.">
+  <section class="container section page-head">
+    <h1>Academics</h1>
+  </section>
+
+  <section class="container block" aria-labelledby="deg-h">
+    <h2 id="deg-h" class="visually-hidden">Degree</h2>
+    <article class="card degree reveal">
+      <img class="logo" src="/images/logos/osu.png" alt="The Ohio State University logo" width="72" height="72" />
+      <div class="deg-main">
+        <span class="kicker mono">Undergraduate degree</span>
+        <h3>{osu.data.credential}, {osu.data.field}</h3>
+        <p class="school">{osu.data.school}</p>
+        <p class="loc">{osu.data.location}</p>
+      </div>
+      <dl class="deg-facts">
+        <div><dt>Specialization</dt><dd>{osu.data.specialization}</dd></div>
+        <div><dt>GPA</dt><dd>{osu.data.gpa}</dd></div>
+        <div><dt>{osu.data.expected ? 'Expected graduation' : 'Graduated'}</dt><dd>{formatYm(osu.data.end).replace('May', 'May')}</dd></div>
+      </dl>
+    </article>
+  </section>
+
+  <section class="container block" aria-labelledby="hon-h">
+    <h2 id="hon-h">Honors & Awards</h2>
+    <div class="grid">
+      {
+        collegeAwards.map((a) => {
+          const href = a.data.href ?? (a.data.relatedProject ? `/projects/${a.data.relatedProject.id}` : undefined);
+          return (
+            <article class="card honor reveal">
+              <span class="kicker mono">{kindLabel[a.data.kind]}</span>
+              <h3>{href ? <a class="stretch" href={href}>{a.data.title}</a> : a.data.title}</h3>
+              <p class="issuer">{[a.data.issuer, a.data.date && formatYm(a.data.date)].filter(Boolean).join(' · ')}</p>
+              {a.data.description && <p class="desc">{a.data.description}</p>}
+              {href && <span class="arrow" aria-hidden="true">→</span>}
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <section class="container block two" aria-label="Coursework and certifications">
+    <div>
+      <h2 id="course-h">Relevant Coursework</h2>
+      {
+        courses.length ? (
+          <div class="card course-box reveal">
+            <h3 class="course-group mono">Completed</h3>
+            <ul class="courses">
+              {doneCourses.map((c) => (
+                <li>
+                  {c.data.code && <span class="code mono">{c.data.code}</span>}
+                  {c.data.href ? <a href={c.data.href}>{c.data.title}</a> : <span>{c.data.title}</span>}
+                </li>
+              ))}
+            </ul>
+            {upcoming.length > 0 && (
+              <>
+                <h3 class="course-group mono">Up next · {upcomingTerm}</h3>
+                <ul class="courses">
+                  {upcoming.map((c) => (
+                    <li>
+                      {c.data.code && <span class="code mono">{c.data.code}</span>}
+                      <span>{c.data.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        ) : (
+          <div class="ph-box reveal">
+            <PlaceholderBadge label="Coming soon" />
+            <p>Course list coming soon: core CSE, AI, data and math courses.</p>
+          </div>
+        )
+      }
+    </div>
+    <div>
+      <h2 id="cert-h">Certifications</h2>
+      <ul class="certs">
+        {certs.map((c) => (
+          <li class="card cert reveal">
+            <span class="kicker mono">{c.data.issuer}</span>
+            <span class="cert-name">{c.data.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {
+    hs && (
+      <section class="container block" aria-labelledby="hs-h">
+        <h2 id="hs-h">High School</h2>
+        <article class="card hs reveal">
+          <div>
+            <h3>{hs.data.school}</h3>
+            <p class="issuer">{hs.data.location} · Class of {hs.data.end.slice(0, 4)}</p>
+          </div>
+          <ul class="hs-list">
+            {hsHonors.map((a) => <li>{a.data.title}{a.id === 'valedictorian' ? ', ranked #1 of 403' : ''}</li>)}
+            <li>{hs.data.credential}</li>
+          </ul>
+          <a class="hs-more" href="/timeline">More on the Timeline →</a>
+        </article>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .page-head { padding-bottom: var(--space-6); }
+  .page-head h1 { font: 400 var(--step-5) / 1.05 var(--font-display); letter-spacing: -0.02em; margin: 0; }
+  .block { padding-bottom: var(--space-9); }
+  .card { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper-raised); }
+  .kicker { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+  .degree { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-6); align-items: center; padding: var(--space-7); }
+  @media (max-width: 860px) { .degree { grid-template-columns: auto 1fr; padding: var(--space-5); } .deg-facts { grid-column: 1 / -1; } }
+  .logo { width: 4.5rem; height: 4.5rem; border-radius: 26%; box-shadow: var(--shadow-sm); }
+  .degree h3 { font: 600 var(--step-2) / 1.2 var(--font-body); letter-spacing: -0.015em; margin: var(--space-2) 0 var(--space-2); }
+  .school { color: var(--accent); font-weight: 500; font-size: var(--step-1); margin: 0; }
+  .loc { color: var(--ink-2); margin: var(--space-1) 0 0; }
+  .deg-facts { display: grid; gap: var(--space-4); margin: 0; padding-left: var(--space-6); border-left: 1px solid var(--line); }
+  @media (max-width: 860px) { .deg-facts { padding: var(--space-4) 0 0; border-left: 0; border-top: 1px solid var(--line); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); } }
+  .deg-facts dt { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+  .deg-facts dd { margin: 0; font-weight: 600; font-size: var(--step-0); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-5); }
+  .honor { position: relative; display: flex; flex-direction: column; padding: var(--space-5) var(--space-6); transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+  .honor:has(.stretch):hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .honor h3 { font: 600 var(--step-0) / 1.35 var(--font-body); margin: var(--space-3) 0 var(--space-2); }
+  .issuer { color: var(--ink-2); font-size: var(--step--1); margin: 0; }
+  .desc { font-size: var(--step--1); color: var(--ink-2); margin: var(--space-3) 0 0; }
+  .arrow { margin-top: auto; padding-top: var(--space-3); align-self: flex-end; color: var(--accent); }
+  .stretch { color: inherit; text-decoration: none; }
+  .stretch::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-7); }
+  .ph-box { padding: var(--space-5); border: 1.5px dashed var(--line-strong); border-radius: var(--radius-lg); }
+  .ph-box p { margin: var(--space-3) 0 0; color: var(--ink-2); }
+  .certs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .cert { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); }
+  .cert-name { font-weight: 600; }
+  .course-box { padding: var(--space-5) var(--space-6); }
+  .course-group { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); margin: 0 0 var(--space-3); }
+  .course-group:not(:first-child) { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .courses { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .courses li { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline; line-height: 1.4; }
+  .courses li > :only-child { grid-column: 2; }
+  .courses a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  .courses a:hover { color: var(--accent); }
+  .code { color: var(--accent); font-size: var(--step--1); white-space: nowrap; }
+  .hs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: var(--space-5); align-items: center; padding: var(--space-5) var(--space-6); }
+  @media (max-width: 860px) { .hs { grid-template-columns: 1fr; } }
+  .hs h3 { font: 600 var(--step-0) / 1.3 var(--font-body); margin: 0 0 var(--space-1); }
+  .hs-list { margin: 0; padding-left: 1.1em; color: var(--ink-2); font-size: var(--step--1); }
+  .hs-more { font-weight: 500; white-space: nowrap; text-decoration: none; }
+</style>

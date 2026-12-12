@@ -1,0 +1,103 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { site } from '@/data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+}
+
+const { title, description = site.seo.description, image, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} — ${site.seo.titleSuffix}` : `${site.name} — Computer Science & Engineering, Ohio State`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: Astro.site?.toString(),
+  email: `mailto:${site.email}`,
+  jobTitle: 'Computer Science & Engineering Student',
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'The Ohio State University' },
+  alumniOf: { '@type': 'HighSchool', name: 'Princeton High School' },
+  sameAs: [site.links.github, site.links.linkedin],
+  knowsAbout: ['Artificial Intelligence', 'Full-stack web development', 'Data analysis', 'Python', 'R', 'Three.js'],
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#07131f" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+
+    <!-- Theme: set before paint to avoid a flash. Dark by default until the visitor picks another. -->
+    <script is:inline>
+      (() => {
+        const apply = () => {
+          let stored = localStorage.getItem('theme');
+          if (stored === 'ocean') stored = 'vivid';
+          const theme = stored ?? 'dark';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.classList.add('js');
+        };
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // Fade content in as it scrolls into view. Skipped entirely for reduced motion.
+      const setup = () => {
+        const els = document.querySelectorAll<HTMLElement>('.reveal:not(.is-visible)');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+          els.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        els.forEach((el) => io.observe(el));
+      };
+      document.addEventListener('astro:page-load', setup);
+    </script>
+  </body>
+</html>

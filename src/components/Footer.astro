@@ -1,0 +1,51 @@
+---
+import { site } from '@/data/site';
+const year = new Date().getFullYear();
+// Split the address so simple scrapers don't pick it up; it is reassembled in the browser.
+const [user, domain] = site.email.split('@');
+---
+
+<footer class="site-footer">
+  <div class="container grid">
+    <div>
+      <p class="sign">{site.name}</p>
+      <p class="muted small">{site.location} · Updated {site.now.updated}</p>
+    </div>
+    <ul class="contact" aria-label="Contact and profiles">
+      <li><a class="email-link" data-u={user} data-d={domain} href="/contact">Email</a></li>
+      <li><a href={site.links.github} rel="me noopener" target="_blank">GitHub</a></li>
+      <li><a href={site.links.linkedin} rel="me noopener" target="_blank">LinkedIn</a></li>
+      <li><a href={site.resumePdf} target="_blank" rel="noopener">Résumé (PDF)</a></li>
+    </ul>
+  </div>
+  <div class="container legal muted">© {year} {site.name}</div>
+</footer>
+
+<script>
+  const fix = () =>
+    document.querySelectorAll<HTMLAnchorElement>('.email-link').forEach((a) => {
+      a.href = `mailto:${a.dataset.u}@${a.dataset.d}`;
+    });
+  document.addEventListener('astro:page-load', fix);
+</script>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-7) var(--space-6);
+    margin-top: var(--space-9);
+  }
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-5);
+    align-items: end;
+  }
+  .sign { font: 500 var(--step-2) / 1 var(--font-display); margin-bottom: var(--space-2); }
+  .small { font-size: var(--step--1); margin: 0; }
+  .contact { display: flex; flex-wrap: wrap; gap: var(--space-5); list-style: none; margin: 0; padding: 0; }
+  .contact a { color: var(--ink-2); text-decoration: none; font-weight: 500; }
+  .contact a:hover { color: var(--accent); }
+  .legal { margin-top: var(--space-6); font-size: var(--step--1); }
+</style>

@@ -1,0 +1,166 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import { formatRange, formatYm, isPublished, ymValue } from '@/lib/format';
+
+type Kind = 'work' | 'leadership' | 'award' | 'project' | 'activity';
+interface Item {
+  era: 'college' | 'high-school';
+  kind: Kind;
+  title: string;
+  sub?: string;
+  text?: string;
+  when?: string;
+  sort: number;
+  href?: string;
+}
+
+const pub = isPublished as any;
+const [experiences, awards, activities, projects] = await Promise.all([
+  getCollection('experiences', pub),
+  getCollection('awards', pub),
+  getCollection('activities', pub),
+  getCollection('projects', pub),
+]);
+
+const items: Item[] = [
+  ...experiences.map((e) => ({
+    era: e.data.era,
+    kind: (['leadership', 'volunteer'].includes(e.data.type) ? 'leadership' : 'work') as Kind,
+    title: e.data.role.replace(' (former)', ''),
+    sub: e.data.org,
+    text: e.data.summary,
+    when: e.data.start || e.data.end ? formatRange(e.data.start, e.data.end) : undefined,
+    sort: ymValue(e.data.start ?? e.data.end),
+    href: e.data.detailPage ? `/experience/${e.id}` : undefined,
+  })),
+  ...awards
+    .filter((a) => !a.data.placeholder)
+    .map((a) => ({
+      era: a.data.era,
+      kind: 'award' as Kind,
+      title: a.data.title,
+      sub: a.data.issuer,
+      text: a.data.description,
+      when: a.data.date ? formatYm(a.data.date) : undefined,
+      sort: ymValue(a.data.date),
+    })),
+  ...activities.map((a) => ({
+    era: (a.data.category === 'extracurricular' ? 'college' : 'high-school') as Item['era'],
+    kind: 'activity' as Kind,
+    title: a.data.name,
+    sub: a.data.role,
+    text: a.data.description,
+    when: a.data.start || a.data.end ? formatRange(a.data.start, a.data.end) : undefined,
+    sort: ymValue(a.data.start),
+  })),
+  ...projects
+    .filter((p) => !p.data.placeholder)
+    .map((p) => ({
+      era: 'college' as const,
+      kind: 'project' as Kind,
+      title: p.data.title,
+      sub: [p.data.role, p.data.team].filter(Boolean).join(' · '),
+      text: p.data.summary,
+      when: p.data.start ? formatRange(p.data.start, p.data.end) : p.data.status === 'in-progress' ? 'In progress' : '2026',
+      sort: p.data.status === 'in-progress' && !p.data.start ? 999998 : ymValue(p.data.start ?? '2026'),
+      href: p.data.detailPage ? `/projects/${p.id}` : undefined,
+    })),
+];
+
+// Newest first; undated items sit after dated ones within their era.
+const byDate = (a: Item, b: Item) => (b.sort || -1) - (a.sort || -1);
+const eras = [
+  { key: 'college', title: 'The Ohio State University', range: '2025 – present', items: items.filter((i) => i.era === 'college').sort(byDate) },
+  { key: 'high-school', title: 'Princeton High School', range: 'Cincinnati, OH · Class of 2025', items: items.filter((i) => i.era === 'high-school').sort(byDate) },
+];
+const kindLabel: Record<Kind, string> = { work: 'Work & Research', leadership: 'Leadership & Service', award: 'Award', project: 'Project', activity: 'Activity' };
+const filters: [string, string][] = [['all', 'All'], ['work', 'Work & Research'], ['leadership', 'Leadership & Service'], ['award', 'Awards'], ['project', 'Projects'], ['activity', 'Activities']];
+---
+
+<Base title="Timeline" description="A timeline of Alok Patel's work, research, leadership, projects and awards, from high school to Ohio State.">
+  <section class="container section page-head">
+    <h1>Timeline</h1>
+    <div class="filters" role="group" aria-label="Filter the timeline">
+      {filters.map(([k, l]) => (
+        <button type="button" class="chip" aria-pressed={k === 'all' ? 'true' : 'false'} data-filter={k}>{l}</button>
+      ))}
+    </div>
+  </section>
+
+  {
+    eras.map((era) => (
+      <section class="container era" aria-labelledby={`era-${era.key}`}>
+        <header class="era-head">
+          <h2 id={`era-${era.key}`}>{era.title}</h2>
+          <p class="muted">{era.range}</p>
+        </header>
+        <ol class="line">
+          {era.items.map((i) => (
+            <li class={`item k-${i.kind} reveal`} data-kind={i.kind}>
+              <span class="dot" aria-hidden="true" />
+              <div class="when mono">{i.when ?? ''}</div>
+              <div class="body">
+                <span class="tag">{kindLabel[i.kind]}</span>
+                <h3>{i.href ? <a href={i.href}>{i.title} →</a> : i.title}</h3>
+                {i.sub && <p class="sub">{i.sub}</p>}
+                {i.text && <p class="text">{i.text}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</Base>
+
+<script>
+  const bind = () => {
+    const chips = document.querySelectorAll<HTMLButtonElement>('.filters .chip');
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const f = chip.dataset.filter;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        document.querySelectorAll<HTMLElement>('.line [data-kind]').forEach((el) => {
+          el.hidden = f !== 'all' && el.dataset.kind !== f;
+        });
+      }),
+    );
+  };
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  .page-head { padding-bottom: var(--space-7); }
+  .page-head h1 { font: 400 var(--step-5) / 1.05 var(--font-display); letter-spacing: -0.02em; margin: 0 0 var(--space-5); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip { padding: 0.4em 0.95em; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--ink); font: 500 var(--step--1) / 1.2 var(--font-body); cursor: pointer; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  .era { padding-bottom: var(--space-9); }
+  .era-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-6); }
+  .era-head h2 { margin: 0; }
+  .era-head p { margin: 0; }
+  .line { list-style: none; margin: 0; padding: 0; position: relative; }
+  .line::before { content: ''; position: absolute; top: 0.5rem; bottom: 0.5rem; left: 10.5rem; width: 2px; background: linear-gradient(var(--accent), var(--line)); border-radius: 2px; }
+  .item { position: relative; display: grid; grid-template-columns: 9.5rem 1fr; gap: 2.5rem; padding-bottom: var(--space-6); }
+  .item .dot { position: absolute; left: calc(10.5rem - 5px); top: 0.45rem; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--kc, var(--accent)); }
+  .when { text-align: right; font-size: 0.8rem; color: var(--ink-2); padding-top: 0.2rem; }
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--kc, var(--accent)); margin-bottom: var(--space-1); }
+  .body h3 { font: 600 var(--step-0) / 1.35 var(--font-body); margin: 0 0 var(--space-1); }
+  .body h3 a { color: inherit; text-decoration: none; }
+  .body h3 a:hover { color: var(--accent); }
+  .sub { color: var(--accent); font-weight: 500; font-size: var(--step--1); margin: 0 0 var(--space-1); }
+  .text { color: var(--ink-2); font-size: var(--step--1); margin: 0; max-width: 60ch; }
+  .k-work { --kc: var(--accent); }
+  .k-leadership { --kc: var(--lagoon); }
+  .k-award { --kc: var(--amber); }
+  .k-project { --kc: var(--accent); }
+  .k-activity { --kc: var(--ink-3); }
+  @media (max-width: 700px) {
+    .line::before { left: 5px; }
+    .item { grid-template-columns: 1fr; gap: var(--space-1); padding-left: 1.75rem; }
+    .item .dot { left: 0; }
+    .when { text-align: left; }
+  }
+</style>

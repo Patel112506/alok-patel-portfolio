@@ -1,0 +1,81 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import MediaFrame from '@/components/MediaFrame.astro';
+import { formatRange, isPublished } from '@/lib/format';
+import { experienceTypeLabel } from '@/lib/labels';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('experiences', isPublished)).filter((e) => e.data.detailPage);
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const meta = [formatRange(d.start, d.end), d.location, d.cardLabel ?? experienceTypeLabel[d.type]].filter(Boolean);
+---
+
+<Base title={`${d.role}, ${d.org}`} description={d.summary}>
+  <article class="container section detail">
+    <a class="back" href="/experience">← All experience</a>
+    <header class="head reveal">
+      {d.logo && <img class="logo" src={d.logo} alt={`${d.parentOrg ?? d.org} logo`} width="64" height="64" />}
+      <div>
+        <h1>{d.role}</h1>
+        <p class="org">{d.org}{d.parentOrg && <span class="parent"> · {d.parentOrg}</span>}</p>
+        <p class="meta">{meta.join(' · ')}</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+        {d.lead && <p class="lead reveal">{d.lead}</p>}
+        <section class="reveal" aria-labelledby="hl-h">
+          <h2 id="hl-h">What I do</h2>
+          <ul class="bullets">
+            {d.highlights.map((h) => <li>{h}</li>)}
+          </ul>
+        </section>
+        <div class="prose reveal">
+          <Content />
+        </div>
+      </div>
+      <aside class="side reveal">
+        {d.skills.length > 0 && (
+          <div class="box">
+            <h2>Skills used</h2>
+            <ul class="chips">
+              {d.skills.map((s) => <li>{s}</li>)}
+            </ul>
+          </div>
+        )}
+        {d.media.map((m) => <MediaFrame kind={m.kind} src={m.src} alt={m.alt} caption={m.caption} />)}
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .detail { max-width: 68rem; }
+  .back { display: inline-block; margin-bottom: var(--space-6); font-weight: 500; color: var(--ink-2); text-decoration: none; }
+  .back:hover { color: var(--accent); }
+  .head { display: flex; align-items: center; gap: var(--space-5); margin-bottom: var(--space-7); }
+  .logo { flex: none; width: 4.5rem; height: 4.5rem; border-radius: 26%; box-shadow: var(--shadow-sm); }
+  h1 { font: 400 var(--step-4) / 1.1 var(--font-display); letter-spacing: -0.02em; margin: 0 0 var(--space-2); }
+  .org { font-size: var(--step-1); color: var(--accent); font-weight: 500; margin: 0 0 var(--space-1); }
+  .parent { color: var(--ink-2); font-weight: 400; }
+  .meta { color: var(--ink-2); margin: 0; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; gap: var(--space-6); } .head { align-items: flex-start; } }
+  .lead { font-size: var(--step-1); font-weight: 600; line-height: 1.5; margin-bottom: var(--space-6); }
+  .main h2, .box h2 { font: 600 var(--step-0) / 1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; color: var(--accent); margin: 0 0 var(--space-4); }
+  .bullets { padding-left: 1.2em; margin: 0 0 var(--space-7); }
+  .bullets li { margin-bottom: var(--space-3); line-height: 1.65; }
+  .prose :global(p) { line-height: 1.7; margin-bottom: var(--space-4); }
+  .prose :global(em) { color: var(--amber); font-style: normal; font-family: var(--font-mono); font-size: 0.85em; }
+  .side { display: grid; gap: var(--space-5); position: sticky; top: 6rem; }
+  .box { padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper-raised); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+  .chips li { padding: 0.3em 0.8em; border-radius: 999px; background: var(--paper-sunken); border: 1px solid var(--line); font-size: var(--step--1); }
+</style>

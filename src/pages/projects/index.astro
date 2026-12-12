@@ -1,0 +1,172 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import MediaFrame from '@/components/MediaFrame.astro';
+import GlassCube from '@/components/GlassCube.astro';
+import PlaceholderBadge from '@/components/PlaceholderBadge.astro';
+import { byOrder, isPublished } from '@/lib/format';
+
+const projects = (await getCollection('projects', isPublished)).sort(byOrder);
+const featured = projects.filter((p) => p.data.featured && !p.data.placeholder);
+const rest = projects.filter((p) => !featured.includes(p));
+const categoryLabel: Record<string, string> = {
+  technical: 'Software',
+  academic: 'Coursework',
+  engineering: 'Engineering',
+  research: 'Research',
+};
+const cats = [...new Set(rest.map((p) => p.data.category))];
+---
+
+<Base title="Projects" description="Projects by Alok Patel, including ProjectSearchBox, winner of the Full-Stack Development Track at the 2026 BDAA Spring Research Gala.">
+  <section class="container section page-head">
+    <h1>Projects</h1>
+  </section>
+
+  {
+    featured.map((p) => (
+      <section class="container block" aria-label={`Featured project: ${p.data.title}`}>
+        <article class="card feature reveal">
+          <div class="feature-text">
+            <span class="kicker mono">Featured project</span>
+            <h2>
+              <a class="stretch" href={`/projects/${p.id}`}>{p.data.title}</a>
+            </h2>
+            <p class="sum">{p.data.summary}</p>
+            {p.data.outcomes.map((o) => (
+              <p class="outcome">
+                <span aria-hidden="true">★ </span>
+                {o}
+              </p>
+            ))}
+            <p class="facts">{[p.data.role, p.data.team].filter(Boolean).join(' · ')}</p>
+            <ul class="tech" aria-label="Built with">
+              {p.data.tech.map((t) => <li>{t}</li>)}
+            </ul>
+            <div class="links">
+              <span class="more" aria-hidden="true">View project →</span>
+              {p.data.links.demo && (
+                <a class="ext" href={p.data.links.demo} target="_blank" rel="noopener">Live site ↗</a>
+              )}
+              {p.data.links.github && (
+                <a class="ext" href={p.data.links.github} target="_blank" rel="noopener">GitHub ↗</a>
+              )}
+            </div>
+          </div>
+          <div class="feature-media">
+            {p.data.visual === 'glass-cube' ? (
+              <GlassCube poster={p.data.media[0]?.src} alt="Interactive 3D glass cube: drag to spin it" />
+            ) : (
+              p.data.media[0] && <MediaFrame kind={p.data.media[0].kind} src={p.data.media[0].src} alt={p.data.media[0].alt} />
+            )}
+          </div>
+        </article>
+      </section>
+    ))
+  }
+
+  <section class="container block" aria-labelledby="more-h">
+    <div class="more-head">
+      <h2 id="more-h">Other projects</h2>
+      <div class="filters" role="group" aria-label="Filter projects">
+        <button type="button" class="chip" aria-pressed="true" data-filter="all">All</button>
+        {cats.map((c) => (
+          <button type="button" class="chip" aria-pressed="false" data-filter={c}>{categoryLabel[c]}</button>
+        ))}
+      </div>
+    </div>
+    <div class="grid" id="project-grid">
+      {
+        rest.map((p) => (
+          <article class="card proj reveal" data-cat={p.data.category}>
+            {p.data.media[0] && <MediaFrame kind={p.data.media[0].kind} src={p.data.media[0].src} alt={p.data.media[0].alt} />}
+            <div class="proj-body">
+              <div class="proj-top">
+                <span class="kicker mono">{categoryLabel[p.data.category]}</span>
+                {p.data.placeholder ? <PlaceholderBadge label="Coming soon" /> : p.data.status === 'in-progress' && <span class="wip"><span class="wip-dot" aria-hidden="true" />In progress</span>}
+              </div>
+              <h3>
+                {p.data.detailPage ? <a class="stretch" href={`/projects/${p.id}`}>{p.data.title.replace(/^Placeholder:\s*/i, '')}</a> : p.data.title.replace(/^Placeholder:\s*/i, '')}
+              </h3>
+              <p class="sum">{p.data.summary}</p>
+              {p.data.tech.length > 0 && (
+                <ul class="tech" aria-label="Built with">
+                  {p.data.tech.map((t) => <li>{t}</li>)}
+                </ul>
+              )}
+              {(p.data.detailPage || p.data.links.github) && (
+                <div class="card-links">
+                  {p.data.detailPage && <span class="more" aria-hidden="true">View project →</span>}
+                  {p.data.links.github && (
+                    <a class="ext" href={p.data.links.github} target="_blank" rel="noopener">GitHub ↗</a>
+                  )}
+                </div>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<script>
+  const bind = () => {
+    const chips = document.querySelectorAll<HTMLButtonElement>('.filters .chip');
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const f = chip.dataset.filter;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        document.querySelectorAll<HTMLElement>('#project-grid [data-cat]').forEach((card) => {
+          card.hidden = f !== 'all' && card.dataset.cat !== f;
+        });
+      }),
+    );
+  };
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  .page-head { padding-bottom: var(--space-6); }
+  .page-head h1 { font: 400 var(--step-5) / 1.05 var(--font-display); letter-spacing: -0.02em; margin: 0; }
+  .block { padding-bottom: var(--space-9); }
+  .card { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper-raised); transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur); }
+  .kicker { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+  .feature { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-7); align-items: center; padding: var(--space-7); }
+  .feature:hover { box-shadow: var(--shadow); border-color: var(--line-strong); }
+  .feature:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+  @media (max-width: 900px) { .feature { grid-template-columns: 1fr; padding: var(--space-5); gap: var(--space-5); } .feature-media { order: -1; } }
+  .feature-text { display: flex; flex-direction: column; }
+  .feature h2 { font: 600 var(--step-3) / 1.15 var(--font-body); letter-spacing: -0.02em; margin: var(--space-3) 0 var(--space-3); }
+  .sum { color: var(--ink-2); margin-bottom: var(--space-4); }
+  .outcome { color: var(--amber); font-weight: 600; margin-bottom: var(--space-4); }
+  .facts { font-size: var(--step--1); color: var(--ink-2); margin-bottom: var(--space-3); }
+  .tech { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); list-style: none; padding: 0; margin: 0; font-size: var(--step--1); color: var(--ink); }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: center; margin-top: var(--space-5); }
+  .more { font-weight: 500; color: var(--accent); transition: transform var(--dur) var(--ease-out); }
+  .feature:hover .more { transform: translateX(4px); }
+  .ext { position: relative; z-index: 1; font-weight: 500; color: var(--ink-2); text-decoration: none; }
+  .ext:hover { color: var(--accent); text-decoration: underline; }
+  .stretch { color: inherit; text-decoration: none; }
+  .stretch::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .more-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); }
+  .more-head h2 { margin: 0; }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip { padding: 0.4em 0.95em; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--ink); font: 500 var(--step--1) / 1.2 var(--font-body); cursor: pointer; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-5); }
+  .proj { position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .proj :global(.frame img), .proj :global(.frame .ph) { border-radius: 0; border-width: 0 0 1px; }
+  .proj-body { padding: var(--space-5); display: flex; flex-direction: column; flex: 1; }
+  .proj-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+  .proj h3 { font: 600 var(--step-0) / 1.35 var(--font-body); margin: 0 0 var(--space-2); }
+  .proj .tech { margin-top: auto; }
+  .card-links { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: center; margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--line); font-size: var(--step--1); }
+  .proj:hover .more { transform: translateX(4px); }
+  .proj:has(.stretch):hover { box-shadow: var(--shadow); border-color: var(--line-strong); }
+  .wip { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.15em 0.65em; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--lagoon) 50%, transparent); color: var(--lagoon); font: 600 0.72rem/1.4 var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+  .wip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lagoon); animation: wip 2s ease-in-out infinite; }
+  @keyframes wip { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .wip-dot { animation: none; } }
+</style>

@@ -1,0 +1,162 @@
+/*
+ * Design tokens — the single place to change the site's look.
+ * Every component reads these variables; nothing hard-codes a color or size.
+ *
+ * Palette: "Scarlet & Lagoon"
+ *   - Scarlet: primary accent (links, current item, key data). A quiet nod to Ohio State.
+ *   - Lagoon teal: its complement, used for secondary highlights, tags and data viz.
+ *   - Amber: small doses only, for honors and awards.
+ *   - Warm paper / deep ink neutrals carry 90% of the page.
+ */
+
+:root {
+  /* ---------- Type ---------- */
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Fluid type scale (min at 360px, max at 1280px) */
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
+  --step-0: clamp(1.0rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.45rem);
+  --step-2: clamp(1.44rem, 1.28rem + 0.75vw, 1.9rem);
+  --step-3: clamp(1.73rem, 1.45rem + 1.3vw, 2.6rem);
+  --step-4: clamp(2.07rem, 1.6rem + 2.2vw, 3.6rem);
+  --step-5: clamp(2.5rem, 1.7rem + 3.8vw, 5.2rem);
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-body: 1.65;
+  --measure: 68ch;
+
+  /* ---------- Space (8px rhythm) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+
+  /* ---------- Layout ---------- */
+  --container: 76rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-lg: 20px;
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur: 250ms;
+  --dur-slow: 400ms;
+
+  /* ---------- Color: light (default) ---------- */
+  color-scheme: light;
+  --paper: #efeae2;
+  --paper-raised: #faf7f2;
+  --paper-sunken: #e8e1d6;
+  --ink: #17181c;
+  --ink-2: #2b2d35;
+  --ink-3: #565862;
+  --line: #ddd4c7;
+  --line-strong: #c6bcad;
+
+  --scarlet: #b8233a;
+  --scarlet-soft: #f6e3e5;
+  --scarlet-ink: #8e1a2c;
+  --lagoon: #0d7672;
+  --lagoon-soft: #dcf0ee;
+  --amber: #94570a;
+  --amber-soft: #faecd5;
+
+  --accent: var(--scarlet);
+  --accent-soft: var(--scarlet-soft);
+  --accent-ink: var(--scarlet-ink);
+  --focus: var(--lagoon);
+
+  --shadow-sm: 0 1px 2px rgb(23 24 28 / 0.06);
+  --shadow: 0 1px 2px rgb(23 24 28 / 0.05), 0 8px 24px -12px rgb(23 24 28 / 0.18);
+}
+
+/* ---------- Color: dark ("Deep Ocean") ----------
+ * Navy depths instead of neutral black, with an ocean-blue accent,
+ * seafoam for "current" signals and the same warm gold for honors.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #07131f;
+  --paper-raised: #0c1d2e;
+  --paper-sunken: #040c15;
+  --ink: #e9f1f7;
+  --ink-2: #d5e0ea;
+  --ink-3: #a4b6c6;
+  --line: #19304a;
+  --line-strong: #27455f;
+
+  --scarlet: #ff6b78;
+  --scarlet-soft: #3a1a20;
+  --scarlet-ink: #ff9aa3;
+  --ocean: #5cc4ff;
+  --ocean-soft: #0f2b45;
+  --ocean-ink: #a3defd;
+  --lagoon: #4fe0c0;
+  --lagoon-soft: #0b2d2c;
+  --amber: #f2b45a;
+  --amber-soft: #352610;
+
+  --accent: var(--ocean);
+  --accent-soft: var(--ocean-soft);
+  --accent-ink: var(--ocean-ink);
+  --focus: var(--ocean);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 14px 34px -12px rgb(0 0 0 / 0.65);
+}
+
+/* ---------- Color: vivid (the colorful mode) ----------
+ * Deep indigo night with neon-bright gradients. Each card gets its own
+ * gradient pair (--c1/--c2, assigned in global.css), and text inside a card
+ * uses a light tint of that card's color so it always stays readable.
+ * Chosen from the theme button (light -> dark -> vivid).
+ */
+:root[data-theme='vivid'] {
+  color-scheme: dark;
+  --paper: #12082b;
+  --paper-raised: #1d1145;
+  --paper-sunken: #0c0520;
+  --ink: #ffffff;
+  --ink-2: #f1ecff;
+  --ink-3: #bcb0e4;
+  --line: rgb(255 255 255 / 0.14);
+  --line-strong: rgb(255 255 255 / 0.26);
+
+  --scarlet: #ff7ab8;
+  --scarlet-soft: #3d1240;
+  --scarlet-ink: #ffb3d6;
+  --vivid: #ff8fd1;
+  --vivid-soft: #3a1650;
+  --vivid-ink: #ffc2e6;
+  --lagoon: #6ff7c8;
+  --lagoon-soft: #10363c;
+  --amber: #ffd166;
+  --amber-soft: #43311a;
+
+  --accent: var(--vivid);
+  --accent-soft: var(--vivid-soft);
+  --accent-ink: var(--vivid-ink);
+  --focus: #7cf3ff;
+
+  /* Gradient pairs used by cards. */
+  --g-pink: #ff4fa3; --g-violet: #8b5cf6;
+  --g-cyan: #22d3ee; --g-blue: #3b82f6;
+  --g-orange: #ff9f43; --g-rose: #f43f5e;
+  --g-green: #34d399; --g-sky: #0ea5e9;
+  --g-gold: #fbbf24; --g-magenta: #e879f9;
+
+  --shadow-sm: 0 1px 2px rgb(5 0 20 / 0.5);
+  --shadow: 0 1px 2px rgb(5 0 20 / 0.5), 0 18px 40px -16px rgb(5 0 20 / 0.8);
+}

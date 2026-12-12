@@ -1,0 +1,76 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatRange } from '@/lib/format';
+import { experienceTypeLabel } from '@/lib/labels';
+
+interface Props {
+  e: CollectionEntry<'experiences'>;
+  compact?: boolean;
+}
+const { e, compact = false } = Astro.props;
+const d = e.data;
+const current = d.end === 'present';
+const bullets = d.highlights.length ? d.highlights : [d.summary];
+const meta = [d.parentOrg, d.location, compact ? null : d.cardLabel ?? experienceTypeLabel[d.type]].filter(Boolean).join(' · ');
+const hasDates = Boolean(d.start || d.end);
+---
+<article class:list={['card', 'xp', 'reveal', { compact, linked: d.detailPage }]}>
+  <div class="xp-top">
+    {current ? (
+      <span class="current"><span class="dot" aria-hidden="true" />Current</span>
+    ) : (
+      <span class="kicker mono">{experienceTypeLabel[d.type]}</span>
+    )}
+    {(hasDates || !compact) && <span class="dates">{formatRange(d.start, d.end)}</span>}
+  </div>
+  <div class="xp-head">
+    {d.logo ? (
+      <img class="logo" src={d.logo} alt={`${d.parentOrg ?? d.org} logo`} width="48" height="48" loading="lazy" />
+    ) : (
+      <span class="logo logo-ph" role="img" aria-label={`Placeholder for the ${d.org} logo`}>{d.logoText ?? d.org.slice(0, 1)}</span>
+    )}
+    <div>
+      <h3>{d.detailPage ? <a class="stretch" href={`/experience/${e.id}`}>{d.role}</a> : d.role}</h3>
+      <p class="org">{d.org}</p>
+    </div>
+  </div>
+  {meta && <p class="meta">{meta}</p>}
+  {!compact && d.lead && <p class="lead-line">{d.lead}</p>}
+  <ul class="bullets">
+    {bullets.map((b) => <li>{b}</li>)}
+  </ul>
+  {d.skills.length > 0 && (
+    <ul class="skills" aria-label="Skills">
+      {d.skills.map((s) => <li>{s}</li>)}
+    </ul>
+  )}
+  {d.detailPage && <span class="more" aria-hidden="true">{d.cta ?? 'Read more'} →</span>}
+</article>
+
+<style>
+  .xp { position: relative; display: flex; flex-direction: column; padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper-raised); transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur); }
+  .xp.linked:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--line-strong); }
+  .xp.linked:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .xp-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .kicker { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+  .current { display: inline-flex; align-items: center; gap: 0.5em; font: 600 0.8rem/1 var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--lagoon); }
+  .current .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--lagoon); }
+  .dates { font-size: var(--step--1); color: var(--ink-2); white-space: nowrap; }
+  .xp-head { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-3); }
+  .xp-head h3 { font: 600 var(--step-1) / 1.3 var(--font-body); letter-spacing: -0.01em; margin: 0; }
+  .org { color: var(--accent); font-weight: 500; margin: var(--space-1) 0 0; }
+  .logo { flex: none; width: 3rem; height: 3rem; border-radius: 26%; object-fit: cover; box-shadow: var(--shadow-sm); }
+  .logo-ph { display: grid; place-items: center; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--ink) 6%, var(--paper-raised)); font: 600 0.7rem/1 var(--font-mono); color: var(--ink-3); }
+  .meta { font-size: var(--step--1); color: var(--ink-2); margin: 0 0 var(--space-4); }
+  .lead-line { font-weight: 600; color: var(--ink); margin-bottom: var(--space-4); }
+  .bullets { margin: 0 0 var(--space-5); padding-left: 1.2em; color: var(--ink-2); }
+  .bullets li { margin-bottom: var(--space-2); }
+  .bullets li::marker { color: var(--ink-3); }
+  .skills { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); list-style: none; margin: auto 0 0; padding: 0; font-size: var(--step--1); color: var(--ink); }
+  .stretch { color: inherit; text-decoration: none; }
+  .stretch::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .more { margin-top: var(--space-5); font-weight: 500; color: var(--accent); transition: transform var(--dur) var(--ease-out); }
+  .xp:hover .more { transform: translateX(4px); }
+  .compact { padding: var(--space-5); }
+  .compact .xp-head h3 { font-size: var(--step-0); }
+</style>

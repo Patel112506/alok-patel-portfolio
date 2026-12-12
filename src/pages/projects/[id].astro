@@ -1,0 +1,96 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import MediaFrame from '@/components/MediaFrame.astro';
+import GlassCube from '@/components/GlassCube.astro';
+import { formatRange, isPublished } from '@/lib/format';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('projects', isPublished)).filter((p) => p.data.detailPage);
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const dates = d.start || d.end ? formatRange(d.start, d.end) : null;
+const facts = [
+  ['Role', d.role],
+  ['Team', d.team],
+  ['When', dates],
+  ['Status', d.status === 'completed' ? 'Completed' : d.status === 'in-progress' ? 'In progress' : 'Planned'],
+].filter(([, v]) => v) as [string, string][];
+const extraMedia = d.visual ? d.media.slice(1) : d.media;
+---
+
+<Base title={d.title} description={d.summary}>
+  <article class="container section detail">
+    <a class="back" href="/projects">← All projects</a>
+    <header class="head reveal">
+      <h1>{d.title}</h1>
+      <p class="sum">{d.summary}</p>
+      {d.outcomes.map((o) => (
+        <p class="outcome"><span aria-hidden="true">★ </span>{o}</p>
+      ))}
+      <div class="links">
+        {d.links.demo && <a class="btn btn--primary" href={d.links.demo} target="_blank" rel="noopener">Visit the live site ↗</a>}
+        {d.links.github && <a class="btn" href={d.links.github} target="_blank" rel="noopener">View on GitHub ↗</a>}
+      </div>
+    </header>
+
+    <div class="hero-media reveal">
+      {d.visual === 'glass-cube' ? (
+        <GlassCube poster={d.media[0]?.src} alt="Interactive 3D glass cube: drag to spin it" />
+      ) : (
+        d.media[0] && <MediaFrame kind={d.media[0].kind} src={d.media[0].src} alt={d.media[0].alt} />
+      )}
+    </div>
+
+    <div class="layout">
+      <div class="main reveal">
+        <h2>Overview</h2>
+        <div class="prose"><Content /></div>
+        {extraMedia.map((m) => <MediaFrame kind={m.kind} src={m.src} alt={m.alt} caption={m.caption} />)}
+      </div>
+      <aside class="side reveal">
+        <div class="box">
+          <dl class="facts">
+            {facts.map(([k, v]) => (
+              <div><dt>{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        </div>
+        {d.tech.length > 0 && (
+          <div class="box">
+            <h2>Built with</h2>
+            <ul class="chips">{d.tech.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .detail { max-width: 68rem; }
+  .back { display: inline-block; margin-bottom: var(--space-6); font-weight: 500; color: var(--ink-2); text-decoration: none; }
+  .back:hover { color: var(--accent); }
+  h1 { font: 400 var(--step-5) / 1.05 var(--font-display); letter-spacing: -0.02em; margin: 0 0 var(--space-4); }
+  .sum { font-size: var(--step-1); color: var(--ink-2); max-width: 46rem; line-height: 1.5; }
+  .outcome { color: var(--amber); font-weight: 600; margin: var(--space-4) 0 0; }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+  .hero-media { margin: var(--space-7) 0; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; gap: var(--space-6); } }
+  .main h2, .box h2 { font: 600 0.8rem / 1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin: 0 0 var(--space-4); }
+  .prose { margin-bottom: var(--space-6); }
+  .prose :global(ul) { padding-left: 1.2em; }
+  .prose :global(li) { margin-bottom: var(--space-3); line-height: 1.65; }
+  .side { display: grid; gap: var(--space-5); position: sticky; top: 6rem; }
+  .box { padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper-raised); }
+  .facts { margin: 0; display: grid; gap: var(--space-3); }
+  .facts dt { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+  .facts dd { margin: 0; font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+  .chips li { padding: 0.3em 0.8em; border-radius: 999px; background: var(--paper-sunken); border: 1px solid var(--line); font-size: var(--step--1); }
+</style>

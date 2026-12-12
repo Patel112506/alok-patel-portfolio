@@ -1,0 +1,271 @@
+---
+/**
+ * About Me. The story text lives in src/data/about.md (edit it there).
+ * Quick facts and interests live in src/data/site.ts. Skills are on the homepage.
+ * Leadership and involvement live on the Experience page.
+ */
+import Base from '@/layouts/Base.astro';
+import { Content as AboutText } from '@/data/about.md';
+import { site, aboutFacts, interests } from '@/data/site';
+
+---
+
+<Base
+  title="About Me"
+  description="About Alok Patel: background, education at The Ohio State University, and life outside the classroom."
+>
+  <section class="container section intro">
+    <aside class="side reveal">
+      <img
+        class="photo"
+        src={site.portrait ?? ''}
+        alt={`Portrait of ${site.name}`}
+        width="320"
+        height="320"
+        loading="eager"
+      />
+      <dl class="facts">
+        {
+          aboutFacts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="side-links">
+        <a class="btn btn--primary" href={site.resumePdf} target="_blank" rel="noopener">View résumé</a>
+        <a class="btn btn--linkedin" href={site.links.linkedin} target="_blank" rel="me noopener">LinkedIn</a>
+      </div>
+    </aside>
+
+    <div class="story">
+      <h1 class="reveal">About Me</h1>
+      <div class="prose reveal">
+        <AboutText />
+      </div>
+    </div>
+  </section>
+
+  <section class="container section" aria-label="When I'm not studying">
+    <div class="interests reveal">
+      <h3>When I'm not studying</h3>
+      <ul>
+        {
+          interests.map((i) => (
+            <li>{i}</li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="container next reveal" aria-label="Keep exploring">
+    <a class="next-card" href="/experience">
+      <span class="kicker">Next</span>
+      <span class="next-title">Experience →</span>
+      <span class="muted">Research, work and leadership</span>
+    </a>
+    <a class="next-card" href="/projects">
+      <span class="kicker">Next</span>
+      <span class="next-title">Projects →</span>
+      <span class="muted">ProjectSearchBox and more</span>
+    </a>
+    <a class="next-card" href="/contact">
+      <span class="kicker">Say hello</span>
+      <span class="next-title">Contact →</span>
+      <span class="muted">Email, GitHub, LinkedIn</span>
+    </a>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    top: 6rem;
+  }
+  .photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  .facts {
+    margin: var(--space-6) 0 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+  .facts div {
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-3);
+  }
+  .facts dt {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+    margin-bottom: var(--space-1);
+  }
+  .facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+  .side-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+  }
+  .story h1 {
+    font-size: var(--step-5);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    margin-bottom: var(--space-6);
+  }
+  .prose :global(p) {
+    font-size: var(--step-1);
+    line-height: 1.7;
+    color: var(--ink-2);
+    margin-bottom: var(--space-5);
+    max-width: 62ch;
+  }
+  .prose :global(p:first-child) {
+    color: var(--ink);
+  }
+
+  .interests ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .beyond {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  .b-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .b-card :global(figure) {
+    margin: 0;
+  }
+  .b-card :global(.ph),
+  .b-card :global(img) {
+    border-radius: 0;
+    border-width: 0 0 1px;
+  }
+  .b-body {
+    padding: var(--space-5);
+  }
+  .kicker {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin: 0 0 var(--space-2);
+  }
+  .b-body h3 {
+    font: 600 var(--step-1) / 1.3 var(--font-body);
+    margin-bottom: var(--space-1);
+  }
+  .b-role {
+    color: var(--ink-3);
+    font-size: var(--step--1);
+    margin-bottom: var(--space-3);
+  }
+  .b-text {
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  .interests {
+    margin-top: var(--space-7);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--lagoon-soft);
+  }
+  .interests h3 {
+    font: 600 var(--step-1) / 1.3 var(--font-body);
+    margin-bottom: var(--space-4);
+  }
+  .interests li {
+    padding: 0.45em 1em;
+    border-radius: 999px;
+    background: var(--paper-raised);
+    color: var(--ink);
+    font-weight: 500;
+    font-size: var(--step--1);
+  }
+
+  .next {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-4);
+  }
+  .next-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color var(--dur), transform var(--dur) var(--ease-out);
+  }
+  .next-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    color: var(--ink);
+  }
+  .next-card .kicker {
+    margin: 0;
+  }
+  .next-title {
+    font: 600 var(--step-1) / 1.3 var(--font-body);
+  }
+  .next-card .muted {
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 700px) {
+    .beyond {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+      order: 2;
+    }
+    .photo {
+      max-width: 14rem;
+    }
+  }
+</style>

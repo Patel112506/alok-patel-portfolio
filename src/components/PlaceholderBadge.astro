@@ -1,0 +1,21 @@
+---
+/** Visible label for anything that is still a placeholder, so it never reads as a real claim. */
+interface Props { label?: string }
+const { label = 'Details coming soon' } = Astro.props;
+---
+<span class="ph-badge"><span aria-hidden="true">◌</span> {label}</span>
+<style>
+  .ph-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.15em 0.6em;
+    border: 1px dashed var(--amber);
+    border-radius: 999px;
+    color: var(--amber);
+    background: var(--amber-soft);
+    font: 500 0.75rem/1.4 var(--font-mono);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+</style>

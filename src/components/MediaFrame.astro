@@ -1,0 +1,56 @@
+---
+/**
+ * A consistent 16:9 frame for photos, videos and 3D models.
+ * With no `src` it renders a clearly labeled placeholder instead of a stock image.
+ */
+interface Props {
+  kind?: 'image' | 'video' | 'model3d' | 'pdf';
+  src?: string;
+  alt: string;
+  caption?: string;
+  ratio?: string;
+}
+const { kind = 'image', src, alt, caption, ratio = '16 / 9' } = Astro.props;
+const label = { image: 'Photo coming soon', video: 'Video coming soon', model3d: '3D model coming soon', pdf: 'Document coming soon' }[kind];
+---
+<figure class="frame" style={`--ratio: ${ratio}`}>
+  {
+    src ? (
+      kind === 'video' ? (
+        <video src={src} controls preload="none" aria-label={alt} />
+      ) : (
+        <img src={src} alt={alt} loading="lazy" decoding="async" />
+      )
+    ) : (
+      <div class="ph" role="img" aria-label={alt}>
+        <span class="ph-label">{label}</span>
+        <span class="ph-alt">{alt.replace(/^Placeholder:\s*/i, '')}</span>
+      </div>
+    )
+  }
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>
+  .frame { margin: 0; }
+  img, video, .ph {
+    width: 100%;
+    aspect-ratio: var(--ratio);
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+  }
+  .ph {
+    display: grid;
+    place-content: center;
+    gap: var(--space-2);
+    text-align: center;
+    padding: var(--space-5);
+    background:
+      repeating-linear-gradient(-45deg, transparent 0 10px, color-mix(in srgb, var(--line) 45%, transparent) 10px 11px),
+      var(--paper-sunken);
+    border-style: dashed;
+  }
+  .ph-label { font: 500 var(--step--1)/1 var(--font-mono); color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em; }
+  .ph-alt { color: var(--ink-3); font-size: var(--step--1); max-width: 36ch; }
+  figcaption { margin-top: var(--space-2); font-size: var(--step--1); color: var(--ink-3); }
+</style>
