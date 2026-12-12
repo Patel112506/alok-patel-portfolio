@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://alok-patel.vercel.app/sitemap-index.xml
+Sitemap: https://alok-patel-portfolio.vercel.app/sitemap-index.xml
