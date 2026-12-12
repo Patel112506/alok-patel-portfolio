@@ -12,7 +12,7 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description = site.seo.description, image, noindex = false } = Astro.props;
+const { title, description = site.seo.description, image = '/images/og.jpg', noindex = false } = Astro.props;
 const fullTitle = title ? `${title} — ${site.seo.titleSuffix}` : `${site.name} — Computer Science & Engineering, Ohio State`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
@@ -48,6 +48,10 @@ const personLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    {image && <meta property="og:image:width" content="1200" />}
+    {image && <meta property="og:image:height" content="630" />}
+    {image && <meta property="og:image:alt" content="Alok Patel — Computer Science & Engineering student at The Ohio State University" />}
+    {image && <meta name="twitter:image" content={new URL(image, Astro.site)} />}
     <meta name="twitter:card" content="summary_large_image" />
 
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
